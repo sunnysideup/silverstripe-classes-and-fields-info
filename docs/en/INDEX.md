@@ -42,3 +42,8 @@ class MyDataObject extends DataObject
             );
     }
 }
+
+## Outstanding issues (Silverstripe 6 review)
+
+- src/Api/ClassAndFieldInfo.php: results of canView/canCreate/canEdit are cached without the current member in the cache key, so lists can leak model names/record counts across users (low-medium).
+- src/Api/ClassAndFieldInfo.php: uses SiteTree, SiteConfig, UserForms and Versioned class references without declaring them in composer.json (low; only `::class` constants).

@@ -222,7 +222,7 @@ class ClassAndFieldInfo implements Flushable
                         }
                     }
 
-                    if (!empty($includedModels) && !in_array($class, $this->includedModels)) {
+                    if (!empty($this->includedModels) && !in_array($class, $this->includedModels)) {
                         continue;
                     }
 
@@ -674,7 +674,7 @@ class ClassAndFieldInfo implements Flushable
     {
         $cache = $this->getCache();
         if ($cache instanceof CacheInterface && $cache->has($key)) {
-            $value = unserialize($cache->get($key));
+            $value = unserialize($cache->get($key), ["allowed_classes" => false]);
             return $value;
         }
 
