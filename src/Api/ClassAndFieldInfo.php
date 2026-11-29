@@ -274,9 +274,7 @@ class ClassAndFieldInfo implements Flushable
                     if ($this->grouped) {
                         $rootParentName = $this->getDirectSubclassOfDataObjectName($class);
 
-                        if (! isset($list[$rootParentName])) {
-                            $list[$rootParentName] = [];
-                        }
+                        $list[$rootParentName] ??= [];
 
                         $otherClass = array_search($name, $straightNames = [], true);
                         if ($otherClass) {
@@ -331,22 +329,18 @@ class ClassAndFieldInfo implements Flushable
 
     public function getDirectSubclassOfDataObjectName(string $className, ?string $notGroupedName = null): ?string
     {
-        if ($notGroupedName === null) {
-            $notGroupedName = $this->config()->get('not_grouped_name');
-        }
+        $notGroupedName ??= $this->config()->get('not_grouped_name');
 
         $rootParent = $this->getDirectSubclassOfDataObject($className);
         $subClasses = ClassInfo::subclassesFor($className, false);
         if ($rootParent && $rootParent !== $className || count($subClasses) > 1) {
             $transformations = $this->config()->get('field_grouping_names_alternatives');
             if (isset($transformations[$rootParent])) {
-                $answer = $transformations[$rootParent];
-            } else {
-                $obj = Injector::inst()->get($rootParent);
-                $answer = $obj->i18n_plural_name();
+                return $transformations[$rootParent];
             }
+            $obj = Injector::inst()->get($rootParent);
 
-            return $answer;
+            return $obj->i18n_plural_name();
         }
 
         // sort last...
@@ -496,9 +490,7 @@ class ClassAndFieldInfo implements Flushable
                         $groupNameNice = $incType;
                         if ($canGroup) {
                             $groupNameNice = $groupNames[$incType] ?? $incType;
-                            if (!isset($list[$groupNameNice])) {
-                                $list[$groupNameNice] = [];
-                            }
+                            $list[$groupNameNice] ??= [];
                         }
 
                         if ((bool) $isRelField === false) {
@@ -681,7 +673,7 @@ class ClassAndFieldInfo implements Flushable
     protected function getCacheValue(string $key): array|null
     {
         $cache = $this->getCache();
-        if ($cache && $cache->has($key)) {
+        if ($cache instanceof CacheInterface && $cache->has($key)) {
             $value = unserialize($cache->get($key));
             return $value;
         }
