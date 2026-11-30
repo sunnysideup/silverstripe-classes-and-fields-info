@@ -222,7 +222,7 @@ class ClassAndFieldInfo implements Flushable
                         }
                     }
 
-                    if (!empty($this->includedModels) && !in_array($class, $this->includedModels)) {
+                    if ($this->includedModels !== [] && !in_array($class, $this->includedModels)) {
                         continue;
                     }
 
